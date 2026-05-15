@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kartu GOKIL! - Versi Stabil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Patrick+Hand&display=swap');
+        
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background-color: #f1f5f9; 
+            margin: 0; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .font-handwriting { font-family: 'Patrick Hand', cursive; }
+        .bg-red-blue-grad { background: linear-gradient(135deg, #ef4444 0%, #3b82f6 100%); }
+        
+        .cat-btn {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid #e2e8f0;
+            background: white;
+            position: relative;
+            z-index: 50; /* Pastikan di atas segalanya */
+        }
+
+        .cat-btn-active { 
+            background: #dbeafe !important; 
+            border: 2px solid #3b82f6 !important; 
+            color: #1e40af !important;
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.5);
+        }
+
+        #inner-card { 
+            min-height: 350px; 
+            background: white; 
+            border-radius: 2rem; 
+            padding: 2rem; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card-animation { animation: cardPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes cardPop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .active-scale:active { transform: scale(0.95); }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body class="min-h-screen pb-10">
+
+    <header class="bg-red-blue-grad text-white py-12 shadow-xl text-center">
+        <h1 class="text-4xl md:text-5xl font-handwriting mb-2">Learn with Kartu GOKIL!</h1>
+        <p class="italic opacity-90 px-4">Game Edukasi GenRe: 30 Kartu Truth & Dare Lengkap</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Sidebar Kategori -->
+            <div class="lg:col-span-1 space-y-4">
+                <div class="bg-white p-6 rounded-3xl shadow-lg">
+                    <h2 class="font-bold text-xl mb-4 text-gray-800 border-b pb-2">Pilih Bab:</h2>
+                    <div class="flex flex-col gap-3">
+                        <button id="btn-cat-0" onclick="changeCategory(0)" class="cat-btn w-full text-left p-4 rounded-xl font-bold flex items-center gap-3">
+                            <span class="text-2xl">🔭</span> Masa Depan
+                        </button>
+                        <button id="btn-cat-1" onclick="changeCategory(1)" class="cat-btn w-full text-left p-4 rounded-xl font-bold flex items-center gap-3">
+                            <span class="text-2xl">🛡️</span> Gaya Hidup Sehat
+                        </button>
+                        <button id="btn-cat-2" onclick="changeCategory(2)" class="cat-btn w-full text-left p-4 rounded-xl font-bold flex items-center gap-3">
+                            <span class="text-2xl">🧠</span> Mental & Sosial
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Area Kartu -->
+            <div class="lg:col-span-2 flex flex-col items-center">
+                <div class="w-full max-w-lg">
+                    <div id="inner-card" class="relative text-center">
+                        <div id="type-badge" class="hidden absolute -top-4 px-6 py-1 rounded-full font-bold text-white shadow-lg uppercase text-sm"></div>
+                        <h3 id="card-display-text" class="text-2xl font-bold text-gray-700 font-handwriting leading-relaxed px-4">
+                            Silakan pilih Bab di kiri, lalu klik TRUTH atau DARE!
+                        </h3>
+                        <button id="read-more-btn" onclick="showExplanation()" class="hidden mt-8 bg-red-blue-grad text-white px-8 py-3 rounded-xl font-bold shadow-lg active-scale">
+                            📖 BACA PENJELASAN
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi -->
+                <div class="flex gap-4 mt-8">
+                    <button onclick="handleDraw('truth')" class="bg-white text-red-500 border-4 border-red-500 px-8 py-4 rounded-2xl font-black shadow-[0_5px_0_#ef4444] active-scale text-xl">TRUTH</button>
+                    <button onclick="handleDraw('dare')" class="bg-red-blue-grad text-white px-8 py-4 rounded-2xl font-black shadow-[0_5px_0_#1e40af] active-scale text-xl">DARE</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Penjelasan -->
+    <div id="info-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-[2rem] overflow-hidden flex flex-col">
+            <div class="bg-red-blue-grad p-6 text-white flex justify-between items-center">
+                <span class="font-bold text-lg">Edukasi GenRe</span>
+                <button onclick="closeExplanation()" class="bg-white/20 hover:bg-white/40 p-2 rounded-full">✕</button>
+            </div>
+            <div id="modal-body" class="p-8 overflow-y-auto bg-white">
+                <!-- Diisi via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database Kartu Lengkap
+        const masterData = [
+            { // BAB 1: MASA DEPAN
+                truth: [
+                    { q: "Takut ditanya 'Kapan Kerja' vs 'Kenapa Nilai Turun'?", t: "Ekspektasi Masa Depan", d: "Tekanan sosial seringkali membuat remaja cemas berlebihan.", p: ["Proses lebih penting dari hasil.", "Komunikasi asertif ke orang tua.", "Kesehatan mental utama."], s: "Bicarakan ketakutanmu kepada orang yang kamu percayai." },
+                    { q: "Tabungan masa depan penuh vs jutaan followers?", t: "Literasi Finansial", d: "Validasi digital tidak menjamin keamanan ekonomi.", p: ["Disiplin menabung sejak dini.", "Investasi ilmu adalah aset.", "Hindari gaya hidup konsumtif."], s: "Mulai simpan 10% uang jajanmu setiap minggu." },
+                    { q: "Uang habis buat investasi atau jajan kopi kekinian?", t: "Manajemen Keuangan", d: "Gaya hidup 'fomo' bisa menghambat rencana masa depan.", p: ["Pahami butuh vs ingin.", "Anggarkan pengeluaran.", "Siapkan dana darurat."], s: "Catat pengeluaran harianmu selama seminggu ke depan." },
+                    { q: "Punya keahlian survival apa selain masak mie instan?", t: "Kemandirian (Life Skills)", d: "Kemandirian adalah syarat sebelum berkeluarga.", p: ["Belajar dasar rumah tangga.", "Mampu mengelola waktu.", "Bisa mengambil keputusan."], s: "Belajar memasak satu menu sehat akhir pekan ini." },
+                    { q: "Target mandiri finansial di usia berapa dan rencananya?", t: "Visi & Misi Hidup", d: "Target yang jelas membuat langkah lebih terukur.", p: ["Tentukan usia mandiri.", "Cari potensi penghasilan.", "Konsisten belajar skill baru."], s: "Tuliskan rencana hidupmu untuk 5 tahun ke depan." }
+                ],
+                dare: [
+                    { q: "Jelaskan PUP gaya komentator bola yang semangat!", t: "PUP (Usia Perkawinan)", d: "Kesiapan fisik & mental (W: 21, P: 25) cegah risiko stunting.", p: ["Kematangan organ reproduksi.", "Kesiapan ekonomi keluarga.", "Kesehatan ibu dan anak."], s: "Katakan: 'Sekolah Yes, Nikah No (sebelum waktunya)!'" },
+                    { q: "Ekspresi wajah saat lihat Diskon vs Ingat Tabungan.", t: "Kontrol Emosi Belanja", d: "Kedewasaan diukur dari kemampuan menahan godaan sesaat.", p: ["Pikirkan jangka panjang.", "Jangan terjebak tren.", "Disiplin diri adalah kunci."], s: "Hapus keranjang belanja online jika tidak mendesak." },
+                    { q: "Promosi diri 'Calon Orang Sukses' selama 30 detik!", t: "Percaya Diri", d: "Mengenal potensi diri membantu meraih peluang.", p: ["Kenali bakat unikmu.", "Tampil berani & positif.", "Jangan takut gagal."], s: "Latih cara bicaramu di depan cermin setiap pagi." },
+                    { q: "Pantomim: Remaja Berencana vs Remaja Tanpa Arah.", t: "Pentingnya Planning", d: "Hidup tanpa rencana ibarat kapal tanpa kompas.", p: ["Target jangka pendek & panjang.", "Evaluasi setiap progres.", "Fokus pada prioritas."], s: "Buat daftar tugas harian setiap malam sebelum tidur." },
+                    { q: "Sebutkan 3 hal persiapan masa depan gaya menangis sedih.", t: "Kesiapan Menyeluruh", d: "Masa depan butuh persiapan fisik, mental, dan modal.", p: ["Jaga kesehatan fisik.", "Perkuat iman dan mental.", "Cari relasi yang mendukung."], s: "Perluas pertemanan dengan orang-orang inspiratif." }
+                ]
+            },
+            { // BAB 2: GAYA HIDUP SEHAT
+                truth: [
+                    { q: "Pernah merasa tertekan ikut hal negatif agar dianggap keren?", t: "Tekanan Teman Sebaya", d: "Solidaritas bukan berarti melakukan hal buruk bersama.", p: ["Keren itu punya prinsip.", "Teman baik mendukung kebaikan.", "Berani menolak ajakan buruk."], s: "Pilih lingkungan pergaulan yang membangun potensimu." },
+                    { q: "Berani menegur teman yang mulai pergaulan tidak sehat?", t: "Kepedulian Teman", d: "Menegur adalah tanda sayang, bukan menjatuhkan.", p: ["Gunakan bahasa yang sopan.", "Tawarkan bantuan solusi.", "Ingatkan risiko kesehatan."], s: "Ajak temanmu melakukan hobi positif bersama." },
+                    { q: "Apa kebiasaan tidak sehat yang paling sulit dihilangkan?", t: "Gaya Hidup Sehat", d: "Tubuhmu adalah investasi jangka panjang.", p: ["Begadang merusak organ.", "Bahaya rokok dan vape.", "Pentingnya gizi seimbang."], s: "Mulai olahraga minimal 15 menit setiap pagi." },
+                    { q: "Tetap suka atau ilfeel kalau gebetan buang sampah sembarangan?", t: "Karakter & Lingkungan", d: "Tanggung jawab pada alam mencerminkan kedewasaan.", p: ["Kebersihan bagian dari iman.", "Disiplin diri yang nyata.", "Moralitas di atas penampilan."], s: "Jadilah contoh pemuda yang peduli kebersihan." },
+                    { q: "Mitos kesehatan apa yang dulu kamu percayai?", t: "Literasi Informasi", d: "Hoaks kesehatan bisa merusak pola hidup.", p: ["Cek sumber medis resmi.", "Jangan percaya obat instan.", "Tanya ahli kesehatan."], s: "Biasakan menyaring informasi sebelum membagikan." }
+                ],
+                dare: [
+                    { q: "Pose menolak pergaulan bebas gaya TikTok.", t: "Integritas Diri", d: "Menjaga kehormatan diri adalah investasi masa depan.", p: ["Hindari seks berisiko.", "Jauhi Napza dan narkoba.", "Masa depanmu berharga."], s: "Isi waktu luang dengan kegiatan produktif dan kreatif." },
+                    { q: "Roleplay tolak ajakan bolos dengan ramah tapi tegas.", t: "Komunikasi Asertif", d: "Bicara jujur dan tegas membantu menjaga prinsip.", p: ["Pendidikan adalah prioritas.", "Berani berkata 'Tidak'.", "Hargai waktu belajarmu."], s: "Berlatihlah berkata tegas namun tetap sopan." },
+                    { q: "Jelaskan apa itu Stunting dengan gaya anak Jaksel!", t: "Pencegahan Stunting", d: "Gizi remaja putri menentukan kualitas generasi depan.", p: ["Cegah anak kurang gizi.", "Minum tablet tambah darah.", "Makan protein hewani."], s: "Konsumsi makanan bergizi seimbang (Isi Piringku)." },
+                    { q: "Yel-yel hidup sehat tanpa rokok/tawuran gerakan heboh.", t: "Anti Kekerasan", d: "Kekerasan tidak menyelesaikan masalah apa pun.", p: ["Tawuran merusak reputasi.", "Rokok merusak paru-paru.", "Pilih jalur prestasi."], s: "Salurkan bakatmu ke kompetisi olahraga atau seni." },
+                    { q: "Sebutkan kepanjangan GenRe & 3 pilarnya satu napas saja!", t: "Program GenRe", d: "Generasi Berencana untuk masa depan Indonesia emas.", p: ["3 Pilar: PUP, KRR, Life Skills.", "Visi: Sehat, Cerdas, Ceria.", "Slogan: Salam GenRe!"], s: "Hafalkan dan amalkan nilai-nilai GenRe." }
+                ]
+            },
+            { // BAB 3: MENTAL & SOSIAL
+                truth: [
+                    { q: "Apa yang kamu cari di Google saat sedang merasa galau?", t: "Manajemen Emosi", d: "Validasi perasaan itu penting agar mental tetap sehat.", p: ["Pahami penyebab sedih.", "Cari hiburan positif.", "Bicara ke sahabat."], s: "Mulailah menulis buku harian (journaling)." },
+                    { q: "Berapa jam waktu scrolling medsos yang bikin kamu minder?", t: "Medsos & Mental", d: "Medsos seringkali menciptakan standar hidup palsu.", p: ["Batasi waktu layar.", "Jangan bandingkan dirimu.", "Detoks medsos jika lelah."], s: "Matikan HP 1 jam sebelum tidur." },
+                    { q: "Pernah ikut menghujat orang di medsos karena ikut netizen?", t: "Etika Berinternet", d: "Satu kata darimu bisa berdampak besar bagi orang lain.", p: ["Saring sebelum sharing.", "Gunakan bahasa santun.", "Hormati privasi orang."], s: "Berikan minimal 3 komentar positif hari ini." },
+                    { q: "Skala 1-10, siapkah kamu jadi pemimpin di sekolahmu?", t: "Jiwa Kepemimpinan", d: "Pemimpin yang baik lahir dari tanggung jawab kecil.", p: ["Mulai pimpin diri sendiri.", "Berani bicara di depan.", "Bekerja sama tim."], s: "Ambil inisiatif dalam tugas kelompok sekolah." },
+                    { q: "Tipe pendengar baik atau cuma bilang 'Sabar ya' saja?", t: "Empati & Mendengar", d: "Kehadiranmu saat teman curhat sangatlah berarti.", p: ["Dengar tanpa menghakimi.", "Beri tanggapan tulus.", "Rahasiakan curhatan teman."], s: "Tanyakan kabar teman lama secara tulus." }
+                ],
+                dare: [
+                    { q: "Beri motivasi penyemangat gaya guru BK yang bijak.", t: "Dukungan Psikososial", d: "Kata-kata positif bisa membangun semangat baru.", p: ["Gunakan nada menenangkan.", "Berikan harapan nyata.", "Tunjukkan empati."], s: "Berikan pujian tulus kepada teman sebangkumu." },
+                    { q: "Tatap mata teman 15 detik: 'Kamu itu berharga, jaga mentalmu'.", t: "Afirmasi Positif", d: "Saling menghargai memperkuat kesehatan mental sosial.", p: ["Tatap mata dengan tulus.", "Validasi keberadaan teman.", "Ciptakan rasa aman."], s: "Ucapkan 'Terima kasih' pada diri sendiri di cermin." },
+                    { q: "Tunjukkan Screen Time. >5 jam = Jalan jongkok!", t: "Disiplin Digital", d: "Dunia nyata lebih penting dari sekadar angka di layar.", p: ["Fokus pada interaksi fisik.", "Kurangi distraksi digital.", "Kesehatan mata utama."], s: "Gunakan fitur 'App Limit' di HP-mu." },
+                    { q: "Kirim chat terima kasih ke orang tua/sahabat sekarang!", t: "Rasa Syukur", d: "Bersyukur adalah kunci ketenangan hati.", p: ["Ingat jasa orang lain.", "Apresiasi hal-hal kecil.", "Pererat silaturahmi."], s: "Bantu pekerjaan rumah tanpa diminta hari ini." },
+                    { q: "Stand-up comedy 20 detik tentang derita tugas sekolah.", t: "Tertawa itu Sehat", d: "Humor meredakan ketegangan dan stres akademik.", p: ["Cari sisi lucu masalah.", "Berbagi tawa dengan kawan.", "Relaksasi pikiran."], s: "Jangan terlalu stres, selingi belajar dengan hobi." }
+                ]
+            }
+        ];
+
+        let currentCategoryIndex = 0;
+        let lastSelectedCard = null;
+
+        // Inisialisasi awal
+        window.onload = () => {
+            changeCategory(0);
+        };
+
+        function changeCategory(index) {
+            currentCategoryIndex = index;
+            
+            // Update Visual Tombol
+            const allBtns = document.querySelectorAll('.cat-btn');
+            allBtns.forEach((btn, i) => {
+                if(i === index) {
+                    btn.classList.add('cat-btn-active');
+                } else {
+                    btn.classList.remove('cat-btn-active');
+                }
+            });
+
+            // Reset Tampilan Kartu
+            document.getElementById('card-display-text').innerText = "Kategori terpilih! Klik TRUTH atau DARE sekarang.";
+            document.getElementById('type-badge').classList.add('hidden');
+            document.getElementById('read-more-btn').classList.add('hidden');
+            lastSelectedCard = null;
+        }
+
+        function handleDraw(type) {
+            const pool = masterData[currentCategoryIndex][type];
+            if (!pool || pool.length === 0) return;
+
+            const randomIndex = Math.floor(Math.random() * pool.length);
+            lastSelectedCard = pool[randomIndex];
+
+            // Tampilkan ke UI
+            const displayText = document.getElementById('card-display-text');
+            const badge = document.getElementById('type-badge');
+            const innerCard = document.getElementById('inner-card');
+            const btnMore = document.getElementById('read-more-btn');
+
+            // Reset animasi
+            innerCard.classList.remove('card-animation');
+            void innerCard.offsetWidth; // Trigger reflow
+            innerCard.classList.add('card-animation');
+
+            // Update konten
+            displayText.innerText = lastSelectedCard.q;
+            
+            badge.innerText = type;
+            badge.className = `absolute -top-4 px-6 py-1 rounded-full font-bold text-white shadow-lg uppercase text-sm ${type === 'truth' ? 'bg-red-500' : 'bg-blue-600'}`;
+            badge.classList.remove('hidden');
+            
+            btnMore.classList.remove('hidden');
+        }
+
+        function showExplanation() {
+            if(!lastSelectedCard) return;
+
+            const modalBody = document.getElementById('modal-body');
+            modalBody.innerHTML = `
+                <div class="space-y-6">
+                    <h2 class="text-3xl font-bold text-gray-800">${lastSelectedCard.t}</h2>
+                    <hr class="border-2 border-red-100 w-16">
+                    
+                    <div class="bg-blue-50 p-6 rounded-2xl border-l-4 border-blue-500">
+                        <p class="text-gray-700 italic">"${lastSelectedCard.d}"</p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <h4 class="font-bold text-lg">📌 Poin Utama:</h4>
+                        <ul class="list-disc ml-5 space-y-1 text-gray-600">
+                            ${lastSelectedCard.p.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="bg-red-50 p-6 rounded-3xl border-2 border-red-100 shadow-inner text-center">
+                        <h4 class="font-black text-red-600 mb-2">🚀 SOLUSI GOKIL:</h4>
+                        <p class="text-2xl font-handwriting text-gray-800 leading-relaxed">"${lastSelectedCard.s}"</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('info-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeExplanation() {
+            document.getElementById('info-modal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+</body>
+</html>
